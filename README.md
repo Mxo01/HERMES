@@ -559,3 +559,5 @@ variables:
 
 A false positive belongs in the `[allowlist]` of `.gitleaks.toml`, not behind
 `--no-verify`.
+
+Not open source: all rights are reserved — see [`LICENSE`](LICENSE).
