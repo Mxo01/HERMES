@@ -1,8 +1,20 @@
 name: CI
 
 on:
+  # Every branch here reaches main through a pull request, so a push anywhere
+  # else only produced a run whose Dashboard and Release jobs skipped themselves.
   push:
+    branches: [main]
   pull_request:
+    branches: [main]
+
+# Cancelling a superseded run is deliberately scoped off main: a workflow-level
+# cancellation kills every job of the older run, release included, and the
+# release job's own concurrency group does not shield it from that. A pull
+# request run can be replaced; a publish cannot.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 # Least privilege by default: only the release job writes anything, and it asks
 # for the permission itself. A fork's pull request gets a read-only token no
@@ -10,10 +22,14 @@ on:
 permissions:
   contents: read
 
+# Every timeout is above that job's slowest run across the last 25 workflow
+# runs (secrets 11s, backend 42s, frontend 40s, firmware 84s, dashboard 16s,
+# release 14s), so it only fires on a hang, not on a slow but healthy build.
 jobs:
   secrets:
     name: Secret scan
     runs-on: ubuntu-latest
+    timeout-minutes: 2
     steps:
       - uses: actions/checkout@v4
         with:
@@ -42,6 +58,7 @@ jobs:
     name: Backend
     if: github.event_name == 'pull_request' && github.base_ref == 'main'
     runs-on: ubuntu-latest
+    timeout-minutes: 3
     steps:
       - uses: actions/checkout@v4
 
@@ -78,6 +95,7 @@ jobs:
     name: Frontend
     if: github.event_name == 'pull_request' && github.base_ref == 'main'
     runs-on: ubuntu-latest
+    timeout-minutes: 3
     steps:
       - uses: actions/checkout@v4
 
@@ -117,6 +135,7 @@ jobs:
     name: Firmware
     if: github.event_name == 'pull_request' && github.base_ref == 'main'
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
 
@@ -146,6 +165,7 @@ jobs:
     name: Dashboard
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
+    timeout-minutes: 3
     steps:
       - uses: actions/checkout@v4
 
@@ -174,6 +194,7 @@ jobs:
     needs: [secrets, dashboard]
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
+    timeout-minutes: 3
     permissions:
       contents: write
     # One release at a time, so the tip-of-main check below and the publish it

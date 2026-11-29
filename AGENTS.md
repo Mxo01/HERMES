@@ -248,8 +248,9 @@ you're testing against.
 
 ### CI / release (`.github/workflows/ci.yml`)
 
-Two triggers, and the jobs they start answer different questions. The `secrets`
-(Secret scan) job runs on every push and every pull request, walking the whole
+Both triggers are scoped to `main` — a push to `main` and a pull request into it
+— and the jobs they start answer different questions. The `secrets` (Secret
+scan) job runs on both, walking the whole
 history with gitleaks: a secret committed and then removed is still one anybody
 can `git log` out of the repository. The `backend`, `frontend` and `firmware`
 jobs run only for a pull request into `main` — they are the second opinion on a
