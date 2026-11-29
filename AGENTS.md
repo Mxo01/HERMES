@@ -260,10 +260,10 @@ only the `dashboard` artifact.
 
 `release` needs `secrets` and `dashboard` and runs on a merge to `main`, with no
 manual trigger: it takes the uploaded dashboard build as `frontend/dist/`, and
-packages that with `backend/` and `deploy/` into a checksummed tarball and
-publishes a GitHub release. The Raspberry Pi's `hermes-update.timer` polls for new
-releases, verifies the checksum, and does an atomic symlink-swap deploy with
-automatic rollback on a failed health check — see
+packages that with `backend/`, `deploy/` and `LICENSE` into a checksummed
+tarball and publishes a GitHub release. The Raspberry Pi's `hermes-update.timer`
+polls for new releases, verifies the checksum, and does an atomic symlink-swap
+deploy with automatic rollback on a failed health check — see
 [deploy/README.md](deploy/README.md) for the full mechanics. There is no push
 deploy: the Pi always pulls.
 
